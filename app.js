@@ -11,16 +11,16 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // ==========================================
-// 1. KONFIGURASI FIREBASE REALTIME DATABASE - FINAL
+// 1. KONFIGURASI FIREBASE REALTIME DATABASE - FINAL 100% JADI
 // ==========================================
 const firebaseConfig = {
-  apiKey: 'ISI_DARI_FIREBASE_CONSOLE',
-  authDomain: 'cleaning-manager-a68b2.firebaseapp.com',
-  databaseURL: 'https://cleaning-manager-a68b2-default-rtdb.asia-southeast1.firebasedatabase.app',
-  projectId: 'cleaning-manager-a68b2',
-  storageBucket: 'cleaning-manager-a68b2.firebasestorage.app',
-  messagingSenderId: 'ISI_DARI_FIREBASE_CONSOLE',
-  appId: 'ISI_DARI_FIREBASE_CONSOLE'
+  apiKey: "AIzaSyDMSH-2129CyP0tMDE6q5Z1zK52SK5qlGU",
+  authDomain: "cleaning-manager-a68b2.firebaseapp.com",
+  databaseURL: "https://cleaning-manager-a68b2-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "cleaning-manager-a68b2",
+  storageBucket: "cleaning-manager-a68b2.firebasestorage.app",
+  messagingSenderId: "241515693755",
+  appId: "1:241515693755:web:e7b1fddfd54e7933930b9e"
 };
 
 const DB_PATH = 'projects';

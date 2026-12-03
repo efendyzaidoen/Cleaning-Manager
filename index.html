@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content="Cleaning Manager - Aplikasi manajemen proyek cleaning service">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cleaning Manager">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Cpath d='M75 20l6 6-24 24c4 6 5 14 1 19L32 43c5-5 13-4 19 1L75 20M25 70c-8-8-13-18-14-27l20-9 31 31-9 20c-9-1-19-6-27-14z' fill='white'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Cpath d='M75 20l6 6-24 24c4 6 5 14 1 19L32 43c5-5 13-4 19 1L75 20M25 70c-8-8-13-18-14-27l20-9 31 31-9 20c-9-1-19-6-27-14z' fill='white'/%3E%3C/svg%3E">
+<title>Cleaning Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer onerror="console.warn('Gagal load html2pdf')"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer onerror="console.warn('Gagal load XLSX')"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--blue:#2563eb;--blue-dark:#1d4ed8;--green:#25D366;--red:#dc2626;--bg:#f4f7f6;--card:#fff;--border:#e2e8f0;--txt:#1e293b;--muted:#64748b;--amber:#f59e0b}
+body{background:var(--bg);color:#333;padding-bottom:40px;min-height:100vh}
+svg.sprite{display:none}
+
+header{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(37,99,235,.25)}
+.header-inner{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo-box{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(255,255,255,.25)}
+.logo-box svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.header-text{flex:1;min-width:0}
+.header-text h1{font-size:1.1rem;font-weight:700;letter-spacing:-.3px;line-height:1.1}
+.header-text small{font-size:.65rem;opacity:.85;display:block;margin-top:2px}
+.header-pill{background:rgba(255,255,255,.2);padding:6px 10px;border-radius:999px;font-size:.68rem;font-weight:700;border:1px solid rgba(255,255,255,.3);white-space:nowrap}
+.header-pill.warn{background:rgba(245,158,11,.3);border-color:rgba(245,158,11,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.btn-logout{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 10px;border-radius:8px;font-size:.7rem;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:72px;z-index:99;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:70px;padding:12px 6px;text-align:center;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s;white-space:nowrap;font-family:inherit;background:none;border-top:0;border-left:0;border-right:0}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);background:#eff6ff}
+.tab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.container{padding:16px;max-width:600px;margin:0 auto}
+.view{display:none}.view.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat-box{background:var(--card);padding:12px 6px;border-radius:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05);border:1px solid var(--border)}
+.stat-box h3{font-size:1.3rem;color:var(--blue);margin-bottom:2px;font-weight:800}
+.stat-box.warn h3{color:var(--red)}
+.stat-box.today h3{color:var(--green)}
+.stat-box.done h3{color:#0369a1}
+.stat-box p{font-size:.6rem;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.3px}
+
+.filter-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:none}
+.filter-scroll::-webkit-scrollbar{display:none}
+.chip{padding:8px 14px;border-radius:20px;font-size:.75rem;font-weight:600;white-space:nowrap;border:1px solid #cbd5e1;background:#fff;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;transition:.15s}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 10px rgba(37,99,235,.25)}
+.chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);border:1px solid var(--border)}
+.card.status-overdue{border-left:4px solid var(--red)}
+.card.status-today{border-left:4px solid var(--amber)}
+.card.status-done{border-left:4px solid var(--green)}
+.card.status-scheduled{border-left:4px solid var(--blue)}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:10px}
+.card-title{font-size:1rem;font-weight:700;color:var(--txt);margin-bottom:6px;line-height:1.3}
+.badge{display:inline-block;padding:4px 10px;border-radius:6px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-right:4px;margin-bottom:4px}
+.bg-daily{background:#e0f2fe;color:#0369a1}
+.bg-weekly{background:#dcfce7;color:#15803d}
+.bg-monthly{background:#fef3c7;color:#b45309}
+.bg-overdue{background:#fee2e2;color:#b91c1c}
+.bg-today{background:#fef3c7;color:#b45309}
+.bg-done{background:#d1fae5;color:#047857}
+.bg-scheduled{background:#dbeafe;color:#1e40af}
+
+.card-info{font-size:.8rem;color:#475569;margin-bottom:8px;line-height:1.6}
+.card-info strong{color:var(--txt)}
+.icon-sm{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:2;display:inline-block;vertical-align:-2px;margin-right:6px;stroke-linecap:round;stroke-linejoin:round}
+
+.photos-wrap{display:flex;gap:8px;margin-top:12px;margin-bottom:12px}
+.photo-item{flex:1}
+.photo-item span{font-size:.65rem;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.photo-item img{width:100%;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;transition:.15s}
+.photo-item img:active{transform:scale(.97)}
+
+.btn{border:none;padding:14px 16px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:.15s;font-family:inherit;text-align:center}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--blue);color:#fff;margin-top:10px;margin-bottom:20px;box-shadow:0 4px 6px -1px rgba(37,99,235,.2)}
+.btn-share{background:var(--green);color:#fff}
+.btn-pdf{background:#7c3aed;color:#fff}
+.btn-excel{background:#16a34a;color:#fff;margin-top:8px}
+.btn-amber{background:var(--amber);color:#fff;margin-top:8px}
+.btn-outline{background:#fff;color:var(--blue);border:1px solid #bfdbfe;margin-top:8px}
+.btn-danger{background:#fff;color:var(--red);border:1px solid #fecaca;margin-top:8px}
+.btn-delete{background:#fff;color:var(--red);border:1px solid #fecaca;padding:8px;width:auto;margin-left:auto;flex-shrink:0}
+.btn-delete svg{stroke:var(--red)}
+.btn-delete:active{background:#fef2f2}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{margin:0;flex:1}
+.btn-row-card{margin-top:10px}
+.btn-row-card .btn{font-size:.8rem;padding:12px 10px}
+
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.82rem;font-weight:600;color:#334155;margin-bottom:6px}
+.form-group label .req{color:var(--red)}
+.form-control{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:.9rem;background:#f8fafc;outline:none;transition:.15s;-webkit-appearance:none;font-family:inherit}
+.form-control:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+textarea.form-control{resize:vertical;min-height:60px}
+.flex-row{display:flex;gap:12px}
+.flex-row>div{flex:1}
+
+.file-upload{border:2px dashed #cbd5e1;border-radius:10px;padding:16px;text-align:center;cursor:pointer;background:#f8fafc;color:var(--muted);font-size:.8rem;font-weight:600;transition:.15s;position:relative}
+.file-upload:active{border-color:var(--blue);color:var(--blue);background:#eff6ff}
+.file-upload svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;margin-bottom:4px;stroke-linecap:round;stroke-linejoin:round}
+.preview-img{width:100%;height:120px;object-fit:cover;border-radius:8px;margin-top:10px;display:none;border:1px solid var(--border)}
+
+.empty{text-align:center;padding:40px 20px;color:#94a3b8}
+.empty svg{width:64px;height:64px;fill:none;stroke:#cbd5e1;stroke-width:1.5;margin-bottom:12px;stroke-linecap:round;stroke-linejoin:round}
+.empty p{font-size:.9rem;line-height:1.5}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.modal.show{display:flex}
+.modal img{max-width:100%;max-height:90vh;border-radius:10px}
+.modal-content{background:#fff;border-radius:16px;padding:20px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-header h3{font-size:1.1rem;font-weight:700;color:var(--txt)}
+.modal-close{background:none;border:none;cursor:pointer;padding:4px}
+.modal-close svg{width:24px;height:24px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.pdf-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:1000;flex-direction:column}
+.pdf-modal.show{display:flex}
+.pdf-modal-header{background:#1e293b;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.pdf-modal-header h3{flex:1;font-size:.95rem;font-weight:700;line-height:1.3}
+.pdf-modal-header button{background:rgba(255,255,255,.15);border:none;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.pdf-modal-header button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pdf-modal-body{flex:1;overflow-y:auto;padding:16px;background:#525659;display:flex;align-items:flex-start;justify-content:center}
+.pdf-modal-body iframe{width:100%;height:100%;min-height:60vh;border:none;background:#fff;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.pdf-modal-footer{background:#1e293b;padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-shrink:0}
+.pdf-modal-footer .btn{flex:1;margin:0;font-size:.85rem;padding:12px}
+
+.alert{padding:10px 12px;border-radius:10px;font-size:.8rem;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.alert svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.alert-ok{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+.alert-ok svg{stroke:#065f46}
+.alert-err{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.alert-err svg{stroke:#991b1b}
+.alert-info{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe}
+.alert-info svg{stroke:#1e40af}
+.alert-warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.alert-warn svg{stroke:#92400e}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;padding:12px 20px;border-radius:12px;font-size:.85rem;font-weight:600;z-index:10001;opacity:0;pointer-events:none;transition:.25s;max-width:90%;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.toast.ok{background:#065f46}
+.toast.err{background:#991b1b}
+
+#pdf-template{display:none;padding:30px;font-family:sans-serif;background:#fff;color:#000}
+#pdf-template h2{text-align:center;margin-bottom:6px;border-bottom:2px solid #000;padding-bottom:10px;font-size:20px}
+#pdf-template .subtitle{text-align:center;font-size:12px;color:#555;margin-bottom:20px}
+#pdf-template table{width:100%;margin-bottom:20px;font-size:13px;border-collapse:collapse}
+#pdf-template td{padding:8px 6px;vertical-align:top;border-bottom:1px solid #eee}
+#pdf-template td:first-child{width:32%;font-weight:700}
+#pdf-template .pdf-photos{display:flex;gap:20px;margin-top:10px}
+#pdf-template .pdf-photo{flex:1;text-align:center}
+#pdf-template .pdf-photo p{font-size:12px;font-weight:700;margin-bottom:6px}
+#pdf-template img{width:100%;max-height:250px;object-fit:cover;border:1px solid #999;border-radius:4px}
+#pdf-template .footer-sign{margin-top:40px;display:flex;justify-content:space-between;font-size:12px}
+#pdf-template .footer-sign div{text-align:center;width:45%}
+#pdf-template .footer-sign .line{margin-top:60px;border-top:1px solid #000;padding-top:6px}
+
+.copyright{text-align:center;padding:24px 16px 16px;font-size:.75rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--border);margin-top:30px;background:#fff}
+.copyright strong{color:var(--blue);font-weight:700}
+.copyright .heart{color:var(--red);display:inline-block;vertical-align:-2px}
+.copyright .heart svg{width:12px;height:12px;fill:currentColor}
+
+.info-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:.8rem;color:#1e40af;line-height:1.5;margin-bottom:14px;display:flex;gap:8px}
+.info-box svg{width:18px;height:18px;fill:none;stroke:#1e40af;stroke-width:2;flex-shrink:0;margin-top:1px;stroke-linecap:round;stroke-linejoin:round}
+
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LOGIN SCREEN */
+#view-login{position:fixed;inset:0;background:linear-gradient(135deg,#2563eb,#1d4ed8);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;border-radius:20px;padding:36px 24px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.login-logo{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 20px rgba(37,99,235,.4)}
+.login-logo svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login-card h1{font-size:1.4rem;margin-bottom:6px;color:var(--txt);font-weight:800}
+.login-card p{font-size:.85rem;color:var(--muted);margin-bottom:24px}
+.login-card input{text-align:center;font-size:1.15rem;letter-spacing:3px;margin-bottom:12px;padding:14px}
+.login-error{color:var(--red);font-size:.8rem;margin-bottom:12px;min-height:20px;font-weight:600}
+.login-footer{font-size:.7rem;color:var(--muted);margin-top:18px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<noscript>
+  <div style="display:block;position:fixed;inset:0;background:#fff;z-index:99999;padding:40px 20px;text-align:center;font-family:sans-serif">
+    <h2 style="color:#dc2626;margin-bottom:12px">JavaScript Dimatikan</h2>
+    <p>Aplikasi Cleaning Manager membutuhkan JavaScript. Aktifkan JavaScript di browser kamu lalu muat ulang halaman ini.</p>
+  </div>
+</noscript>
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.36 2.72L20.78 4.14L15.06 9.85C16.13 11.39 16.28 13.24 15.38 14.44L9.06 8.12C10.26 7.22 12.11 7.37 13.65 8.44L19.36 2.72M5.93 17.57C3.92 15.56 2.69 13.16 2.35 10.92L7.23 8.83L14.67 16.27L12.58 21.15C10.34 20.81 7.94 19.58 5.93 17.57Z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h2v2H3V5m0 6h2v2H3v-2m0 6h2v2H3v-2M7 5h14v2H7V5m0 6h14v2H7v-2m0 6h14v2H7v-2z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M13 9V3.5L18.5 9M6 2c-1.11 0-2 .89-2 2v16c0 1.11.89 2 2 2h12c1.11 0 2-.89 2-2V8l-6-6H6z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2M19 9h-4V3H9v6H5l7 7 7-7z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6m-4 2h14v2H5v-2z"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24m4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></symbol>
+<symbol id="i-excel" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6m-1 18H8v-8h1.5v6.5h3.5V20m3.5 0h-1.5l-1.5-3h-.5v3H11.5v-8H14c1.1 0 2 .9 2 2v1c0 .74-.4 1.38-1 1.73l1.5 3.27M14 14.5V13h-1.5v1.5H14z"/></symbol>
+<symbol id="i-backup" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9H0l4 4 4-4H5a7 7 0 0 1 7-7 7 7 0 0 1 7 7 7 7 0 0 1-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 12 21a9 9 0 0 0 0-18m-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H11z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><path d="M19 19H5V8h14m-3-7v2H8V1H6v2H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14c1.11 0 2-.89 2-2V5a2 2 0 0 0-2-2h-1V1m-2 11h-5v5h5v-5z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4z"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m8 3a5 5 0 0 0-5 5 5 5 0 0 0 5 5 5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 2a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M21 7L9 19l-5.5-5.5 1.42-1.42L9 16.17 19.59 5.59 21 7z"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m-2 15l5-5-1.41-1.41L10 14.17l-2.59-2.58L6 13l4 4z"/></symbol>
+<symbol id="i-x-circle" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M13 9h-2V7h2m0 10h-2v-6h2m-1-9A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3m0-4.5c5 0 9.27 3.11 11 7.5-1.73 4.39-6 7.5-11 7.5S2.73 16.39 1 12c1.73-4.39 6-7.5 11-7.5m0 2c-3.81 0-7.06 2.21-8.5 5.5 1.44 3.29 4.69 5.5 8.5 5.5s7.06-2.21 8.5-5.5C19.06 8.71 15.81 6.5 12 6.5z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M15 9H5V5h10m0 10a2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2 2 2 0 0 1 2 2m2-12H5C3.89 3 3 3.9 3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4z"/></symbol>
+</svg>
+
+<!-- LOGIN SCREEN -->
+<div id="view-login">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24"><use href="#i-broom"/></svg>
+    </div>
+    <h1>Cleaning Manager</h1>
+    <p>Masukkan password untuk mengakses</p>
+    <input type="password" id="login-password" class="form-control" placeholder="••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="login-error" class="login-error"></div>
+    <button id="btn-login" class="btn btn-primary" onclick="doLogin()" style="margin:0">Masuk</button>
+    <div class="login-footer">Hubungi admin jika lupa password</div>
+  </div>
+</div>
+
+<!-- APP MAIN -->
+<div id="app-main" style="display:none">
+
+<header>
+  <div class="header-inner">
+    <div class="logo-box" aria-hidden="true"><svg><use href="#i-broom"/></svg></div>
+    <div class="header-text">
+      <h1>Cleaning Manager</h1>
+      <small>Kelola proyek cleaning service</small>
+    </div>
+    <div class="header-pill" id="headerPill">0 Proyek</div>
+    <button class="btn-logout" onclick="doLogout()">Keluar</button>
+  </div>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Navigasi utama">
+  <button class="tab active" role="tab" aria-selected="true" data-tab="list" onclick="switchTab('list')"><svg aria-hidden="true"><use href="#i-list"/></svg>Proyek</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="add" onclick="switchTab('add')"><svg aria-hidden="true"><use href="#i-plus"/></svg>Tambah</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="import" onclick="switchTab('import')"><svg aria-hidden="true"><use href="#i-upload"/></svg>Import</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="files" onclick="switchTab('files')"><svg aria-hidden="true"><use href="#i-file"/></svg>File</button>
+</div>
+
+<div class="container">
+
+  <div class="view active" id="view-list">
+    <div class="stats-grid">
+      <div class="stat-box"><h3 id="stat-total">0</h3><p>Total</p></div>
+      <div class="stat-box today"><h3 id="stat-today">0</h3><p>Hari Ini</p></div>
+      <div class="stat-box done"><h3 id="stat-done">0</h3><p>Selesai</p></div>
+      <div class="stat-box warn"><h3 id="stat-overdue">0</h3><p>Overdue</p></div>
+    </div>
+    <div class="filter-scroll">
+      <button class="chip active" onclick="setFilter('all', this)"><svg aria-hidden="true"><use href="#i-list"/></svg>Semua</button>
+      <button class="chip" onclick="setFilter('today', this)">Hari Ini</button>
+      <button class="chip" onclick="setFilter('overdue', this)">Overdue</button>
+      <button class="chip" onclick="setFilter('pending', this)">Belum Selesai</button>
+      <button class="chip" onclick="setFilter('done', this)">Selesai</button>
+      <button class="chip" onclick="setFilter('Daily Cleaning', this)">Daily</button>
+      <button class="chip" onclick="setFilter('Weekly Cleaning', this)">Weekly</button>
+      <button class="chip" onclick="setFilter('Monthly Cleaning', this)">Monthly</button>
+    </div>
+    <div id="project-list"></div>
+  </div>
+
+  <div class="view" id="view-add">
+    <form id="project-form">
+      <div class="form-group">
+        <label for="f-name">Nama Proyek / Lokasi <span class="req">*</span></label>
+        <input type="text" id="f-name" class="form-control" required placeholder="Contoh: Kantor PT ABC" maxlength="100">
+      </div>
+      <div class="form-group">
+        <label for="f-type">Jenis Cleaning <span class="req">*</span></label>
+        <select id="f-type" class="form-control" required>
+          <option value="Daily Cleaning">Daily Cleaning</option>
+          <option value="Weekly Cleaning">Weekly Cleaning</option>
+          <option value="Monthly Cleaning">Monthly Cleaning</option>
+        </select>
+      </div>
+      <div class="flex-row">
+        <div class="form-group"><label for="f-date">Tanggal <span class="req">*</span></label><input type="date" id="f-date" class="form-control" required></div>
+        <div class="form-group"><label for="f-time">Jam <span class="req">*</span></label><input type="time" id="f-time" class="form-control" required></div>
+      </div>
+      <div class="form-group"><label for="f-worker">Petugas / Tim <span class="req">*</span></label><input type="text" id="f-worker" class="form-control" required placeholder="Nama petugas" maxlength="80"></div>
+      <div class="form-group"><label for="f-notes">Catatan (Opsional)</label><textarea id="f-notes" class="form-control" rows="2" placeholder="Keterangan tambahan..." maxlength="300"></textarea></div>
+      <div class="flex-row" style="margin-top:10px;margin-bottom:10px">
+        <div style="flex:1">
+          <label style="font-size:.8rem;font-weight:600;margin-bottom:6px;display:block">Foto Before (Opsional)</label>
+          <div class="file-upload" onclick="document.getElementById('f-before').click()"><svg aria-hidden="true"><use href="#i-camera"/></svg><br>Pilih Foto</div>
+          <input type="file" id="f-before" accept="image/*" hidden>
+          <img id="prev-before" class="preview-img" alt="Preview foto before">
+        </div>
+        <div style="flex:1">
+          <label style="font-size:.8rem;font-weight:600;margin-bottom:6px;display:block">Foto After (Opsional)</label>
+          <div class="file-upload" onclick="document.getElementById('f-after').click()"><svg aria-hidden="true"><use href="#i-camera"/></svg><br>Pilih Foto</div>
+          <input type="file" id="f-after" accept="image/*" hidden>
+          <img id="prev-after" class="preview-img" alt="Preview foto after">
+        </div>
+      </div>
+      <div class="info-box"><svg aria-hidden="true"><use href="#i-info"/></svg><div>Foto opsional. Bisa dilengkapi nanti lewat tombol "Lengkapi Foto" di kartu proyek.</div></div>
+      <button type="submit" id="btn-submit" class="btn btn-primary"><svg aria-hidden="true"><use href="#i-check"/></svg> Simpan Proyek</button>
+    </form>
+  </div>
+
+  <div class="view" id="view-import">
+    <div class="info-box"><svg aria-hidden="true"><use href="#i-info"/></svg><div>Upload file jadwal cleaning (CSV/Excel). Aplikasi akan baca & bikin proyek otomatis. Foto bisa dilengkapi nanti.</div></div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">1. Download Template</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:12px;line-height:1.5">Isi template di Excel, lalu upload balik. Format kolom wajib persis sama.</p>
+      <button class="btn btn-outline" onclick="downloadTemplate()"><svg aria-hidden="true"><use href="#i-download"/></svg> Download Template CSV</button>
+      <button class="btn btn-outline" onclick="downloadTemplateExcel()"><svg aria-hidden="true"><use href="#i-excel"/></svg> Download Template Excel</button>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">2. Upload File Jadwal</div>
+      <div class="file-upload" onclick="document.getElementById('file-import').click()" style="padding:30px 16px">
+        <svg style="width:36px;height:36px" aria-hidden="true"><use href="#i-upload"/></svg>
+        <div style="margin-top:8px;font-size:.9rem;font-weight:700;color:var(--blue)">Pilih File CSV / Excel</div>
+        <div style="margin-top:4px;font-size:.75rem">Maks 5MB • .csv, .xlsx, .xls</div>
+      </div>
+      <input type="file" id="file-import" accept=".csv,.xlsx,.xls" hidden>
+    </div>
+    <div id="import-preview" style="display:none">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">3. Preview Data</div>
+        <div id="import-summary"></div>
+        <div style="overflow-x:auto;margin-top:12px"><table class="preview-table" id="import-table"></table></div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-outline" onclick="batalImport()">Batal</button>
+          <button class="btn btn-primary" id="btn-simpan-import" onclick="simpanImport()" style="margin:0"><svg aria-hidden="true"><use href="#i-check"/></svg> Simpan Proyek</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-files">
+    <div class="info-box"><svg aria-hidden="true"><use href="#i-info"/></svg><div>Backup data ke file JSON biar aman kalau HP hilang / cache terhapus. Bisa juga export ke Excel untuk laporan.</div></div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Export Data</div>
+      <button class="btn btn-excel" onclick="exportExcel()"><svg aria-hidden="true"><use href="#i-excel"/></svg> Export ke Excel (CSV)</button>
+      <button class="btn btn-outline" onclick="exportPDFAll()"><svg aria-hidden="true"><use href="#i-download"/></svg> Export Semua ke PDF</button>
+      <button class="btn btn-outline" onclick="backupJSON()"><svg aria-hidden="true"><use href="#i-backup"/></svg> Backup ke File JSON</button>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Restore Data</div>
+      <div class="info-box" style="margin-bottom:12px"><svg aria-hidden="true"><use href="#i-info"/></svg><div>Pilih file JSON yang pernah di-backup. Data akan ditambahkan ke database.</div></div>
+      <button class="btn btn-outline" onclick="document.getElementById('file-restore').click()"><svg aria-hidden="true"><use href="#i-upload"/></svg> Restore dari File JSON</button>
+      <input type="file" id="file-restore" accept=".json,application/json" hidden>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Statistik Data</div>
+      <div id="stats-detail" style="font-size:.85rem;line-height:1.8;color:#475569"></div>
+    </div>
+    <div class="card" style="border-color:#fecaca">
+      <div class="card-title" style="margin-bottom:12px;color:var(--red)">Zona Bahaya</div>
+      <button class="btn btn-danger" onclick="hapusSemuaData()"><svg aria-hidden="true"><use href="#i-trash"/></svg> Hapus Semua Data</button>
+    </div>
+  </div>
+</div>
+
+<div class="copyright">
+  <div><strong>Cleaning Manager</strong> &copy; <span id="year"></span></div>
+  <div style="margin-top:4px">Dibuat dengan <span class="heart"><svg aria-hidden="true"><use href="#i-heart"/></svg></span> untuk kebersihan yang lebih baik</div>
+  <div style="margin-top:4px;opacity:.7">v4.0 &bull; Firebase • Data tersinkron online</div>
+</div>
+
+<div class="modal" id="img-modal" onclick="this.classList.remove('show')" role="dialog" aria-label="Lihat foto">
+  <img id="modal-img" src="" alt="Foto proyek">
+</div>
+
+<div class="modal" id="photo-modal" role="dialog" aria-labelledby="photo-modal-title">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="photo-modal-title">Lengkapi Foto</h3>
+      <button class="modal-close" onclick="tutupModalFoto()" aria-label="Tutup"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="photo-modal-info" style="font-size:.85rem;color:var(--muted);margin-bottom:14px;line-height:1.5"></div>
+    <div class="flex-row" style="margin-bottom:14px">
+      <div style="flex:1">
+        <label style="font-size:.8rem;font-weight:600;margin-bottom:6px;display:block">Foto Before <span class="req">*</span></label>
+        <div class="file-upload" onclick="document.getElementById('m-before').click()"><svg aria-hidden="true"><use href="#i-camera"/></svg><br>Pilih</div>
+        <input type="file" id="m-before" accept="image/*" hidden>
+        <img id="m-prev-before" class="preview-img" alt="Preview before">
+      </div>
+      <div style="flex:1">
+        <label style="font-size:.8rem;font-weight:600;margin-bottom:6px;display:block">Foto After <span class="req">*</span></label>
+        <div class="file-upload" onclick="document.getElementById('m-after').click()"><svg aria-hidden="true"><use href="#i-camera"/></svg><br>Pilih</div>
+        <input type="file" id="m-after" accept="image/*" hidden>
+        <img id="m-prev-after" class="preview-img" alt="Preview after">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="simpanFoto()" style="margin:0"><svg aria-hidden="true"><use href="#i-check"/></svg> Simpan Foto</button>
+  </div>
+</div>
+
+<div class="pdf-modal" id="pdf-modal" role="dialog" aria-labelledby="pdf-modal-title">
+  <div class="pdf-modal-header">
+    <h3 id="pdf-modal-title">Preview Laporan PDF</h3>
+    <button onclick="tutupPreviewPDF()" aria-label="Tutup preview"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="pdf-modal-body" id="pdf-modal-body">
+    <iframe id="pdf-preview-frame" title="Preview PDF"></iframe>
+  </div>
+  <div class="pdf-modal-footer">
+    <button class="btn btn-outline" id="btn-download-pdf" onclick="downloadPDFPreview()"><svg aria-hidden="true"><use href="#i-save"/></svg> Simpan PDF</button>
+    <button class="btn btn-share" id="btn-wa-pdf" onclick="kirimPDFkeWA()"><svg aria-hidden="true"><use href="#i-wa"/></svg> Kirim ke WA</button>
+  </div>
+</div>
+
+<div id="pdf-template" aria-hidden="true">
+  <h2>LAPORAN CLEANING SERVICE</h2>
+  <div class="subtitle">Cleaning Manager Report</div>
+  <table>
+    <tr><td>Nama Proyek</td><td id="pdf-name"></td></tr>
+    <tr><td>Jenis Cleaning</td><td id="pdf-type"></td></tr>
+    <tr><td>Tanggal</td><td id="pdf-date"></td></tr>
+    <tr><td>Petugas</td><td id="pdf-worker"></td></tr>
+    <tr><td>Catatan</td><td id="pdf-notes"></td></tr>
+  </table>
+  <div class="pdf-photos">
+    <div class="pdf-photo"><p>SEBELUM (BEFORE)</p><img id="pdf-img-before" alt="Before"></div>
+    <div class="pdf-photo"><p>SESUDAH (AFTER)</p><img id="pdf-img-after" alt="After"></div>
+  </div>
+  <div class="footer-sign">
+    <div><div class="line">Petugas</div></div>
+    <div><div class="line">Supervisor</div></div>
+  </div>
+</div>
+
+</div><!-- /app-main -->
+
+<div id="toastBox" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

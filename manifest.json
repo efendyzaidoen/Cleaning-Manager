@@ -1,17 +1,25 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyDMSH-2129CyP0tMDE6q5Z1zK52SK5qlGU",
-  authDomain: "cleaning-manager-a68b2.firebaseapp.com",
-  projectId: "cleaning-manager-a68b2",
-  storageBucket: "cleaning-manager-a68b2.firebasestorage.app",
-  messagingSenderId: "241515693755",
-  appId: "1:241515693755:web:e7b1fddfd54e7933930b9e"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+{
+  "name": "Cleaning Manager",
+  "short_name": "Cleaning Mgr",
+  "description": "Aplikasi manajemen proyek cleaning service",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f6",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Cpath d='M75 20l6 6-24 24c4 6 5 14 1 19L32 43c5-5 13-4 19 1L75 20M25 70c-8-8-13-18-14-27l20-9 31 31-9 20c-9-1-19-6-27-14z' fill='white'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Cpath d='M75 20l6 6-24 24c4 6 5 14 1 19L32 43c5-5 13-4 19 1L75 20M25 70c-8-8-13-18-14-27l20-9 31 31-9 20c-9-1-19-6-27-14z' fill='white'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

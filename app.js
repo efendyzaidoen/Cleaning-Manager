@@ -12,15 +12,16 @@ import {
 
 // ==========================================
 // 1. KONFIGURASI FIREBASE REALTIME DATABASE
+// ISI 3 YANG DITANDAI DARI FIREBASE CONSOLE > PROJECT SETTINGS
 // ==========================================
 const firebaseConfig = {
-  apiKey: 'ISI_API_KEY_FIREBASE_ANDA',
-  authDomain: 'ISI_AUTH_DOMAIN_FIREBASE_ANDA',
-  databaseURL: 'https://ISI_NAMA_PROYEK_ANDA-default-rtdb.firebaseio.com',
-  projectId: 'ISI_PROJECT_ID_FIREBASE_ANDA',
-  storageBucket: 'ISI_STORAGE_BUCKET_FIREBASE_ANDA',
-  messagingSenderId: 'ISI_MESSAGING_SENDER_ID_FIREBASE_ANDA',
-  appId: 'ISI_APP_ID_FIREBASE_ANDA'
+  apiKey: 'ISI_DARI_FIREBASE_CONSOLE',
+  authDomain: 'cleaning-manager-a68b2.firebaseapp.com',
+  databaseURL: 'https://cleaning-manager-a68b2-default-rtdb.firebaseio.com',
+  projectId: 'cleaning-manager-a68b2',
+  storageBucket: 'cleaning-manager-a68b2.firebasestorage.app',
+  messagingSenderId: 'ISI_DARI_FIREBASE_CONSOLE',
+  appId: 'ISI_DARI_FIREBASE_CONSOLE'
 };
 
 const DB_PATH = 'projects';
@@ -50,17 +51,13 @@ let toastTimer = null;
 function showToast(message, type = 'default') {
   const toast = document.getElementById('toastBox');
   if (!toast) return;
-
   toast.className = 'toast';
   if (type === 'ok') toast.classList.add('ok');
   if (type === 'err') toast.classList.add('err');
-
   const iconId =
     type === 'ok' ? 'i-check-circle' : type === 'err' ? 'i-x-circle' : 'i-info';
-
   toast.innerHTML = `<svg aria-hidden="true"><use href="#${iconId}"/></svg><span>${escapeHTML(message)}</span>`;
   toast.classList.add('show');
-
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
@@ -107,48 +104,19 @@ function formatDateID(dateStr) {
 function getProjectStatus(p) {
   const hasBothPhotos = Boolean(p.beforePhoto && p.afterPhoto);
   if (p.status === 'done' || hasBothPhotos) {
-    return {
-      key: 'done',
-      label: 'Selesai',
-      cardClass: 'status-done',
-      badgeClass: 'bg-done'
-    };
+    return { key: 'done', label: 'Selesai', cardClass: 'status-done', badgeClass: 'bg-done' };
   }
-
   const today = getTodayStr();
   if (!p.date) {
-    return {
-      key: 'scheduled',
-      label: 'Terjadwal',
-      cardClass: 'status-scheduled',
-      badgeClass: 'bg-scheduled'
-    };
+    return { key: 'scheduled', label: 'Terjadwal', cardClass: 'status-scheduled', badgeClass: 'bg-scheduled' };
   }
-
   if (p.date < today) {
-    return {
-      key: 'overdue',
-      label: 'Overdue',
-      cardClass: 'status-overdue',
-      badgeClass: 'bg-overdue'
-    };
+    return { key: 'overdue', label: 'Overdue', cardClass: 'status-overdue', badgeClass: 'bg-overdue' };
   }
-
   if (p.date === today) {
-    return {
-      key: 'today',
-      label: 'Hari Ini',
-      cardClass: 'status-today',
-      badgeClass: 'bg-today'
-    };
+    return { key: 'today', label: 'Hari Ini', cardClass: 'status-today', badgeClass: 'bg-today' };
   }
-
-  return {
-    key: 'scheduled',
-    label: 'Terjadwal',
-    cardClass: 'status-scheduled',
-    badgeClass: 'bg-scheduled'
-  };
+  return { key: 'scheduled', label: 'Terjadwal', cardClass: 'status-scheduled', badgeClass: 'bg-scheduled' };
 }
 
 function getTypeBadgeClass(type = '') {
@@ -167,7 +135,6 @@ function compressImageFile(file, maxWidth = 850, quality = 0.68) {
       reject(new Error('File harus berupa gambar'));
       return;
     }
-
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
     reader.onload = (event) => {
@@ -179,14 +146,11 @@ function compressImageFile(file, maxWidth = 850, quality = 0.68) {
           height = Math.round((height * maxWidth) / width);
           width = maxWidth;
         }
-
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
-
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
-
         const base64 = canvas.toDataURL('image/jpeg', quality);
         resolve(base64);
       };
@@ -205,11 +169,9 @@ window.switchTab = function switchTab(tabName) {
     tabBtn.classList.toggle('active', isActive);
     tabBtn.setAttribute('aria-selected', String(isActive));
   });
-
   document.querySelectorAll('.view').forEach((viewEl) => {
     viewEl.classList.toggle('active', viewEl.id === `view-${tabName}`);
   });
-
   if (tabName === 'files') {
     renderStatsDetail();
   }
@@ -230,7 +192,6 @@ window.setFilter = function setFilter(filterKey, el) {
 // ==========================================
 function initRealtimeProjects() {
   const projectsRef = ref(db, DB_PATH);
-
   onValue(
     projectsRef,
     (snapshot) => {
@@ -245,18 +206,17 @@ function initRealtimeProjects() {
           const dB = `${b.date || ''} ${b.time || ''}`;
           return dA.localeCompare(dB);
         });
-
       renderAll();
     },
     (error) => {
       console.error('Error Realtime Database:', error);
-      showToast('Gagal memuat data dari Realtime Database', 'err');
+      showToast('Gagal memuat data dari Realtime Database: ' + error.message, 'err');
       const listEl = document.getElementById('project-list');
       if (listEl) {
         listEl.innerHTML = `
           <div class="alert alert-err">
             <svg aria-hidden="true"><use href="#i-x-circle"/></svg>
-            <div>Tidak dapat terhubung ke Realtime Database. Periksa <strong>databaseURL</strong> dan <strong>Rules</strong> di Firebase.</div>
+            <div>Tidak dapat terhubung ke Realtime Database. Periksa <strong>databaseURL</strong> dan <strong>Rules</strong> di Firebase. Error: ${escapeHTML(error.message)}</div>
           </div>
         `;
       }
@@ -276,17 +236,14 @@ function renderStats() {
   const todayCount = projects.filter((p) => p.date === today).length;
   const doneCount = projects.filter((p) => getProjectStatus(p).key === 'done').length;
   const overdueCount = projects.filter((p) => getProjectStatus(p).key === 'overdue').length;
-
   const setText = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.textContent = String(val);
   };
-
   setText('stat-total', total);
   setText('stat-today', todayCount);
   setText('stat-done', doneCount);
   setText('stat-overdue', overdueCount);
-
   const pill = document.getElementById('headerPill');
   if (pill) {
     pill.textContent = `${total} Proyek`;
@@ -297,7 +254,6 @@ function renderStats() {
 function renderStatsDetail() {
   const detailEl = document.getElementById('stats-detail');
   if (!detailEl) return;
-
   const total = projects.length;
   const done = projects.filter((p) => getProjectStatus(p).key === 'done').length;
   const pending = total - done;
@@ -305,7 +261,6 @@ function renderStatsDetail() {
   const daily = projects.filter((p) => p.type === 'Daily Cleaning').length;
   const weekly = projects.filter((p) => p.type === 'Weekly Cleaning').length;
   const monthly = projects.filter((p) => p.type === 'Monthly Cleaning').length;
-
   detailEl.innerHTML = `
     <div><strong>Total Proyek:</strong> ${total}</div>
     <div><strong>Selesai:</strong> ${done} &bull; <strong>Belum Selesai:</strong> ${pending}</div>
@@ -316,7 +271,6 @@ function renderStatsDetail() {
 
 function getFilteredProjects() {
   const today = getTodayStr();
-
   return projects.filter((p) => {
     const st = getProjectStatus(p);
     if (currentFilter === 'all') return true;
@@ -331,7 +285,6 @@ function getFilteredProjects() {
 function renderProjects() {
   const listEl = document.getElementById('project-list');
   if (!listEl) return;
-
   const filtered = getFilteredProjects();
   if (!filtered.length) {
     listEl.innerHTML = `
@@ -342,14 +295,12 @@ function renderProjects() {
     `;
     return;
   }
-
   listEl.innerHTML = filtered
     .map((p) => {
       const st = getProjectStatus(p);
       const typeClass = getTypeBadgeClass(p.type);
       const hasBefore = Boolean(p.beforePhoto);
       const hasAfter = Boolean(p.afterPhoto);
-
       return `
         <article class="card ${st.cardClass}">
           <div class="card-header">
@@ -362,13 +313,11 @@ function renderProjects() {
               <svg aria-hidden="true"><use href="#i-trash"/></svg>
             </button>
           </div>
-
           <div class="card-info">
             <div><svg class="icon-sm" aria-hidden="true"><use href="#i-calendar"/></svg><strong>Jadwal:</strong> ${escapeHTML(formatDateID(p.date))}${p.time ? ` • ${escapeHTML(p.time)}` : ''}</div>
             <div><svg class="icon-sm" aria-hidden="true"><use href="#i-user"/></svg><strong>Petugas:</strong> ${escapeHTML(p.worker || '-')}</div>
             ${p.notes ? `<div style="margin-top:4px"><strong>Catatan:</strong> ${escapeHTML(p.notes)}</div>` : ''}
           </div>
-
           ${
             hasBefore || hasAfter
               ? `
@@ -393,11 +342,9 @@ function renderProjects() {
           `
               : ''
           }
-
           <button type="button" class="btn btn-outline" onclick="bukaModalFoto('${escapeHTML(p.id)}')">
             <svg aria-hidden="true"><use href="#i-camera"/></svg> ${hasBefore && hasAfter ? 'Ubah Foto Before/After' : 'Lengkapi Foto'}
           </button>
-
           <div class="btn-row btn-row-card">
             <button type="button" class="btn btn-pdf" onclick="bukaPreviewPDF('${escapeHTML(p.id)}')">
               <svg aria-hidden="true"><use href="#i-file"/></svg> Laporan PDF
@@ -413,7 +360,7 @@ function renderProjects() {
 }
 
 // ==========================================
-// 7. TAMBAH & HAPUS PROYEK
+// 7. TAMBAH & HAPUS PROYEK - SUDAH DIPERBAIKI
 // ==========================================
 function setupAddForm() {
   const form = document.getElementById('project-form');
@@ -421,10 +368,8 @@ function setupAddForm() {
   const timeInput = document.getElementById('f-time');
   const beforeInput = document.getElementById('f-before');
   const afterInput = document.getElementById('f-after');
-
   if (dateInput && !dateInput.value) dateInput.value = getTodayStr();
   if (timeInput && !timeInput.value) timeInput.value = getNowTimeStr();
-
   beforeInput?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -439,7 +384,6 @@ function setupAddForm() {
       showToast(err.message || 'Gagal memproses foto before', 'err');
     }
   });
-
   afterInput?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -454,32 +398,26 @@ function setupAddForm() {
       showToast(err.message || 'Gagal memproses foto after', 'err');
     }
   });
-
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const submitBtn = document.getElementById('btn-submit');
-
     const name = document.getElementById('f-name')?.value.trim() || '';
     const type = document.getElementById('f-type')?.value || 'Daily Cleaning';
     const date = document.getElementById('f-date')?.value || '';
     const time = document.getElementById('f-time')?.value || '';
     const worker = document.getElementById('f-worker')?.value.trim() || '';
     const notes = document.getElementById('f-notes')?.value.trim() || '';
-
     if (!name || !date || !time || !worker) {
       showToast('Lengkapi semua field wajib (*)', 'err');
       return;
     }
-
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.innerHTML = `<span class="spinner"></span> Menyimpan...`;
     }
-
     try {
       const isDone = Boolean(tempBeforeBase64 && tempAfterBase64);
       const newRef = push(ref(db, DB_PATH));
-
       await set(newRef, {
         name,
         type,
@@ -492,13 +430,11 @@ function setupAddForm() {
         status: isDone ? 'done' : 'pending',
         createdAt: serverTimestamp()
       });
-
       form.reset();
       if (dateInput) dateInput.value = getTodayStr();
       if (timeInput) timeInput.value = getNowTimeStr();
       tempBeforeBase64 = '';
       tempAfterBase64 = '';
-
       const prevBefore = document.getElementById('prev-before');
       const prevAfter = document.getElementById('prev-after');
       if (prevBefore) {
@@ -509,12 +445,11 @@ function setupAddForm() {
         prevAfter.src = '';
         prevAfter.style.display = 'none';
       }
-
       showToast('Proyek berhasil disimpan', 'ok');
       window.switchTab('list');
     } catch (err) {
       console.error('Gagal menyimpan proyek:', err);
-      showToast('Gagal menyimpan proyek ke Realtime Database', 'err');
+      showToast('Gagal menyimpan: ' + (err.message || err.code || 'cek Rules RTDB'), 'err');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -528,13 +463,12 @@ window.hapusProyek = async function hapusProyek(id) {
   const target = projects.find((p) => p.id === id);
   const label = target?.name ? `"${target.name}"` : 'proyek ini';
   if (!confirm(`Hapus proyek ${label}?`)) return;
-
   try {
     await remove(ref(db, `${DB_PATH}/${id}`));
     showToast('Proyek dihapus', 'ok');
   } catch (err) {
     console.error('Gagal menghapus proyek:', err);
-    showToast('Gagal menghapus proyek', 'err');
+    showToast('Gagal menghapus proyek: ' + err.message, 'err');
   }
 };
 
@@ -546,7 +480,6 @@ window.lihatFoto = function lihatFoto(projectId, side) {
   if (!proj) return;
   const src = side === 'before' ? proj.beforePhoto : proj.afterPhoto;
   if (!src) return;
-
   const modal = document.getElementById('img-modal');
   const img = document.getElementById('modal-img');
   if (img && modal) {
@@ -559,25 +492,21 @@ window.lihatFoto = function lihatFoto(projectId, side) {
 window.bukaModalFoto = function bukaModalFoto(projectId) {
   const proj = projects.find((p) => p.id === projectId);
   if (!proj) return;
-
   activePhotoProjectId = projectId;
   modalBeforeBase64 = proj.beforePhoto || '';
   modalAfterBase64 = proj.afterPhoto || '';
-
   const titleEl = document.getElementById('photo-modal-title');
   const infoEl = document.getElementById('photo-modal-info');
   const prevB = document.getElementById('m-prev-before');
   const prevA = document.getElementById('m-prev-after');
   const inputB = document.getElementById('m-before');
   const inputA = document.getElementById('m-after');
-
   if (titleEl) titleEl.textContent = `Foto: ${proj.name || 'Proyek'}`;
   if (infoEl) {
     infoEl.textContent = `Jadwal ${formatDateID(proj.date)} • Petugas: ${proj.worker || '-'}`;
   }
   if (inputB) inputB.value = '';
   if (inputA) inputA.value = '';
-
   if (prevB) {
     if (modalBeforeBase64) {
       prevB.src = modalBeforeBase64;
@@ -587,7 +516,6 @@ window.bukaModalFoto = function bukaModalFoto(projectId) {
       prevB.style.display = 'none';
     }
   }
-
   if (prevA) {
     if (modalAfterBase64) {
       prevA.src = modalAfterBase64;
@@ -597,7 +525,6 @@ window.bukaModalFoto = function bukaModalFoto(projectId) {
       prevA.style.display = 'none';
     }
   }
-
   document.getElementById('photo-modal')?.classList.add('show');
 };
 
@@ -621,7 +548,6 @@ function setupPhotoModalInputs() {
       showToast(err.message || 'Gagal memproses foto before', 'err');
     }
   });
-
   document.getElementById('m-after')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -644,7 +570,6 @@ window.simpanFoto = async function simpanFoto() {
     showToast('Lengkapi Foto Before dan Foto After terlebih dahulu', 'err');
     return;
   }
-
   try {
     await update(ref(db, `${DB_PATH}/${activePhotoProjectId}`), {
       beforePhoto: modalBeforeBase64,
@@ -656,7 +581,7 @@ window.simpanFoto = async function simpanFoto() {
     window.tutupModalFoto();
   } catch (err) {
     console.error('Gagal menyimpan foto:', err);
-    showToast('Gagal menyimpan foto ke database', 'err');
+    showToast('Gagal menyimpan foto: ' + err.message, 'err');
   }
 };
 
@@ -704,25 +629,21 @@ function setupImportListener() {
   document.getElementById('file-import')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (file.size > 5 * 1024 * 1024) {
       showToast('Ukuran file maksimal 5MB', 'err');
       e.target.value = '';
       return;
     }
-
     if (typeof XLSX === 'undefined') {
       showToast('Library XLSX belum termuat. Periksa koneksi internet.', 'err');
       return;
     }
-
     try {
       const buffer = await file.arrayBuffer();
       const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
       const firstSheetName = workbook.SheetNames[0];
       const sheet = workbook.Sheets[firstSheetName];
       const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-
       const parsed = rows
         .map((r) => {
           const name = String(
@@ -737,11 +658,9 @@ function setupImportListener() {
             r['Petugas'] || r['Petugas / Tim'] || r['worker'] || r['Tim'] || ''
           ).trim();
           const notes = String(r['Catatan'] || r['notes'] || '').trim();
-
           return { name, type, date, time, worker, notes };
         })
         .filter((item) => item.name && item.worker);
-
       pendingImportRows = parsed;
       renderImportPreview(parsed);
     } catch (err) {
@@ -758,10 +677,8 @@ function renderImportPreview(rows) {
   const summaryEl = document.getElementById('import-summary');
   const tableEl = document.getElementById('import-table');
   const btnSimpan = document.getElementById('btn-simpan-import');
-
   if (!previewBox || !summaryEl || !tableEl) return;
   previewBox.style.display = 'block';
-
   if (!rows.length) {
     summaryEl.innerHTML = `
       <div class="alert alert-warn">
@@ -773,7 +690,6 @@ function renderImportPreview(rows) {
     if (btnSimpan) btnSimpan.disabled = true;
     return;
   }
-
   if (btnSimpan) btnSimpan.disabled = false;
   summaryEl.innerHTML = `
     <div class="alert alert-ok">
@@ -781,7 +697,6 @@ function renderImportPreview(rows) {
       <div>Ditemukan <strong>${rows.length}</strong> proyek siap diimport.</div>
     </div>
   `;
-
   const previewSlice = rows.slice(0, 15);
   tableEl.innerHTML = `
     <thead>
@@ -818,16 +733,13 @@ window.batalImport = function batalImport() {
 window.simpanImport = async function simpanImport() {
   if (!pendingImportRows.length) return;
   const btnSimpan = document.getElementById('btn-simpan-import');
-
   if (btnSimpan) {
     btnSimpan.disabled = true;
     btnSimpan.innerHTML = `<span class="spinner"></span> Mengimport...`;
   }
-
   try {
     const updates = {};
     const baseRef = ref(db, DB_PATH);
-
     pendingImportRows.forEach((item) => {
       const key = push(baseRef).key;
       updates[`${DB_PATH}/${key}`] = {
@@ -843,7 +755,6 @@ window.simpanImport = async function simpanImport() {
         createdAt: serverTimestamp()
       };
     });
-
     await update(ref(db), updates);
     const count = pendingImportRows.length;
     window.batalImport();
@@ -851,7 +762,7 @@ window.simpanImport = async function simpanImport() {
     window.switchTab('list');
   } catch (err) {
     console.error('Gagal menyimpan import:', err);
-    showToast('Gagal mengimport proyek', 'err');
+    showToast('Gagal mengimport proyek: ' + err.message, 'err');
   } finally {
     if (btnSimpan) {
       btnSimpan.disabled = false;
@@ -871,7 +782,6 @@ window.downloadTemplate = function downloadTemplate() {
       row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')
     )
     .join('\n');
-
   triggerDownload(
     new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }),
     'template-jadwal-cleaning.csv'
@@ -918,7 +828,6 @@ window.exportExcel = function exportExcel() {
     showToast('Tidak ada data untuk diexport', 'err');
     return;
   }
-
   const headers = [
     'Nama Proyek',
     'Jenis Cleaning',
@@ -930,7 +839,6 @@ window.exportExcel = function exportExcel() {
     'Foto Before',
     'Foto After'
   ];
-
   const rows = projects.map((p) => {
     const st = getProjectStatus(p);
     return [
@@ -945,11 +853,9 @@ window.exportExcel = function exportExcel() {
       p.afterPhoto ? 'Ada' : 'Belum Ada'
     ];
   });
-
   const csvContent = [headers, ...rows]
     .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
     .join('\n');
-
   triggerDownload(
     new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' }),
     `cleaning-manager-${getTodayStr()}.csv`
@@ -962,14 +868,12 @@ window.backupJSON = function backupJSON() {
     showToast('Tidak ada data untuk di-backup', 'err');
     return;
   }
-
   const payload = {
     app: 'Cleaning Manager',
     exportedAt: new Date().toISOString(),
     count: projects.length,
     projects: projects.map(({ id, createdAt, updatedAt, ...rest }) => rest)
   };
-
   triggerDownload(
     new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
     `backup-cleaning-${getTodayStr()}.json`
@@ -981,7 +885,6 @@ function setupRestoreListener() {
   document.getElementById('file-restore')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
@@ -990,16 +893,13 @@ function setupRestoreListener() {
         : Array.isArray(parsed.projects)
         ? parsed.projects
         : null;
-
       if (!list || !list.length) {
         showToast('File JSON tidak berisi data proyek yang valid', 'err');
         return;
       }
-
       const updates = {};
       const baseRef = ref(db, DB_PATH);
       let validCount = 0;
-
       list.forEach((item) => {
         if (!item || !item.name) return;
         const key = push(baseRef).key;
@@ -1017,12 +917,10 @@ function setupRestoreListener() {
         };
         validCount += 1;
       });
-
       if (!validCount) {
         showToast('Tidak ada proyek valid dalam file JSON', 'err');
         return;
       }
-
       await update(ref(db), updates);
       showToast(`${validCount} data berhasil di-restore`, 'ok');
     } catch (err) {
@@ -1039,21 +937,18 @@ window.hapusSemuaData = async function hapusSemuaData() {
     showToast('Data sudah kosong', 'info');
     return;
   }
-
   const firstConfirm = confirm(
     `Hapus SEMUA ${projects.length} proyek secara permanen? Tindakan ini tidak bisa dibatalkan.`
   );
   if (!firstConfirm) return;
-
   const secondConfirm = confirm('Konfirmasi terakhir: benar-benar ingin menghapus semua data?');
   if (!secondConfirm) return;
-
   try {
     await remove(ref(db, DB_PATH));
     showToast('Semua data telah dihapus', 'ok');
   } catch (err) {
     console.error('Gagal menghapus semua data:', err);
-    showToast('Gagal menghapus semua data', 'err');
+    showToast('Gagal menghapus semua data: ' + err.message, 'err');
   }
 };
 
@@ -1064,7 +959,6 @@ async function buildPdfBlobFromElement(element, filename) {
   if (typeof html2pdf === 'undefined') {
     throw new Error('Library html2pdf belum termuat');
   }
-
   const opt = {
     margin: 10,
     filename,
@@ -1072,23 +966,19 @@ async function buildPdfBlobFromElement(element, filename) {
     html2canvas: { scale: 2, useCORS: true },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
   };
-
   return await html2pdf().set(opt).from(element).outputPdf('blob');
 }
 
 window.bukaPreviewPDF = async function bukaPreviewPDF(projectId) {
   const proj = projects.find((p) => p.id === projectId);
   if (!proj) return;
-
   if (typeof html2pdf === 'undefined') {
     showToast('Library PDF belum siap. Coba muat ulang halaman.', 'err');
     return;
   }
-
   currentPdfProject = proj;
   const safeName = (proj.name || 'laporan').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   currentPdfFilename = `laporan-${safeName}-${proj.date || getTodayStr()}.pdf`;
-
   const tpl = document.getElementById('pdf-template');
   document.getElementById('pdf-name').textContent = proj.name || '-';
   document.getElementById('pdf-type').textContent = proj.type || '-';
@@ -1097,7 +987,6 @@ window.bukaPreviewPDF = async function bukaPreviewPDF(projectId) {
   }`;
   document.getElementById('pdf-worker').textContent = proj.worker || '-';
   document.getElementById('pdf-notes').textContent = proj.notes || '-';
-
   const imgBefore = document.getElementById('pdf-img-before');
   const imgAfter = document.getElementById('pdf-img-after');
   if (imgBefore) {
@@ -1108,13 +997,11 @@ window.bukaPreviewPDF = async function bukaPreviewPDF(projectId) {
     imgAfter.src = proj.afterPhoto || '';
     imgAfter.style.display = proj.afterPhoto ? 'inline-block' : 'none';
   }
-
   const modal = document.getElementById('pdf-modal');
   const frame = document.getElementById('pdf-preview-frame');
   const titleEl = document.getElementById('pdf-modal-title');
   if (titleEl) titleEl.textContent = `Preview: ${proj.name || 'Laporan PDF'}`;
   modal?.classList.add('show');
-
   tpl.style.display = 'block';
   try {
     currentPdfBlob = await buildPdfBlobFromElement(tpl, currentPdfFilename);
@@ -1149,7 +1036,6 @@ window.downloadPDFPreview = function downloadPDFPreview() {
 window.kirimPDFkeWA = async function kirimPDFkeWA() {
   if (!currentPdfProject) return;
   const proj = currentPdfProject;
-
   const text = [
     `*LAPORAN CLEANING SERVICE*`,
     `• *Proyek:* ${proj.name || '-'}`,
@@ -1160,7 +1046,6 @@ window.kirimPDFkeWA = async function kirimPDFkeWA() {
   ]
     .filter(Boolean)
     .join('\n');
-
   if (currentPdfBlob && navigator.canShare) {
     const file = new File([currentPdfBlob], currentPdfFilename, { type: 'application/pdf' });
     if (navigator.canShare({ files: [file] })) {
@@ -1176,7 +1061,6 @@ window.kirimPDFkeWA = async function kirimPDFkeWA() {
       }
     }
   }
-
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 };
 
@@ -1184,7 +1068,6 @@ window.kirimRingkasanWA = function kirimRingkasanWA(projectId) {
   const proj = projects.find((p) => p.id === projectId);
   if (!proj) return;
   const st = getProjectStatus(proj);
-
   const text = [
     `*UPDATE PROYEK CLEANING*`,
     `• *Lokasi:* ${proj.name || '-'}`,
@@ -1196,7 +1079,6 @@ window.kirimRingkasanWA = function kirimRingkasanWA(projectId) {
   ]
     .filter(Boolean)
     .join('\n');
-
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 };
 
@@ -1205,19 +1087,15 @@ window.exportPDFAll = async function exportPDFAll() {
     showToast('Tidak ada proyek untuk diexport ke PDF', 'err');
     return;
   }
-
   if (typeof html2pdf === 'undefined') {
     showToast('Library html2pdf belum termuat', 'err');
     return;
   }
-
   showToast('Menyiapkan PDF semua proyek...', 'info');
-
   const wrapper = document.createElement('div');
   wrapper.style.padding = '20px';
   wrapper.style.fontFamily = 'sans-serif';
   wrapper.style.color = '#111';
-
   wrapper.innerHTML = `
     <h2 style="text-align:center;margin-bottom:4px">REKAP PROYEK CLEANING SERVICE</h2>
     <p style="text-align:center;font-size:12px;color:#555;margin-bottom:16px">Tanggal Cetak: ${formatDateID(getTodayStr())} • Total: ${projects.length} Proyek</p>
@@ -1249,7 +1127,6 @@ window.exportPDFAll = async function exportPDFAll() {
       </tbody>
     </table>
   `;
-
   document.body.appendChild(wrapper);
   try {
     await html2pdf()
@@ -1277,7 +1154,6 @@ window.exportPDFAll = async function exportPDFAll() {
 document.addEventListener('DOMContentLoaded', () => {
   const yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-
   setupAddForm();
   setupPhotoModalInputs();
   setupImportListener();

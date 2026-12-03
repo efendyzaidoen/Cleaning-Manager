@@ -11,13 +11,12 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // ==========================================
-// 1. KONFIGURASI FIREBASE REALTIME DATABASE
-// ISI 3 YANG DITANDAI DARI FIREBASE CONSOLE > PROJECT SETTINGS
+// 1. KONFIGURASI FIREBASE REALTIME DATABASE - FINAL
 // ==========================================
 const firebaseConfig = {
   apiKey: 'ISI_DARI_FIREBASE_CONSOLE',
   authDomain: 'cleaning-manager-a68b2.firebaseapp.com',
-  databaseURL: 'https://cleaning-manager-a68b2-default-rtdb.firebaseio.com',
+  databaseURL: 'https://cleaning-manager-a68b2-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'cleaning-manager-a68b2',
   storageBucket: 'cleaning-manager-a68b2.firebasestorage.app',
   messagingSenderId: 'ISI_DARI_FIREBASE_CONSOLE',
@@ -210,7 +209,7 @@ function initRealtimeProjects() {
     },
     (error) => {
       console.error('Error Realtime Database:', error);
-      showToast('Gagal memuat data dari Realtime Database: ' + error.message, 'err');
+      showToast('Gagal memuat data: ' + error.message, 'err');
       const listEl = document.getElementById('project-list');
       if (listEl) {
         listEl.innerHTML = `
@@ -360,7 +359,7 @@ function renderProjects() {
 }
 
 // ==========================================
-// 7. TAMBAH & HAPUS PROYEK - SUDAH DIPERBAIKI
+// 7. TAMBAH & HAPUS PROYEK
 // ==========================================
 function setupAddForm() {
   const form = document.getElementById('project-form');

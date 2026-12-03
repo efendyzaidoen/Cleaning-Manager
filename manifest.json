@@ -1,0 +1,14 @@
+{
+  "name": "Cleaning Manager",
+  "short_name": "Cleaning Mgr",
+  "description": "Aplikasi manajemen proyek cleaning service",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f6",
+  "theme_color": "#2563eb",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["productivity", "business", "utilities"]
+}

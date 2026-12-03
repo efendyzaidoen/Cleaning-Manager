@@ -34,7 +34,6 @@ header{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:14p
 .header-pill{background:rgba(255,255,255,.2);padding:6px 10px;border-radius:999px;font-size:.68rem;font-weight:700;border:1px solid rgba(255,255,255,.3);white-space:nowrap}
 .header-pill.warn{background:rgba(245,158,11,.3);border-color:rgba(245,158,11,.5);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
-.btn-logout{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 10px;border-radius:8px;font-size:.7rem;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
 
 .tabs{display:flex;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:72px;z-index:99;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -184,17 +183,6 @@ textarea.form-control{resize:vertical;min-height:60px}
 
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-
-/* LOGIN SCREEN */
-#view-login{position:fixed;inset:0;background:linear-gradient(135deg,#2563eb,#1d4ed8);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{background:#fff;border-radius:20px;padding:36px 24px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
-.login-logo{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 20px rgba(37,99,235,.4)}
-.login-logo svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.login-card h1{font-size:1.4rem;margin-bottom:6px;color:var(--txt);font-weight:800}
-.login-card p{font-size:.85rem;color:var(--muted);margin-bottom:24px}
-.login-card input{text-align:center;font-size:1.15rem;letter-spacing:3px;margin-bottom:12px;padding:14px}
-.login-error{color:var(--red);font-size:.8rem;margin-bottom:12px;min-height:20px;font-weight:600}
-.login-footer{font-size:.7rem;color:var(--muted);margin-top:18px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -230,23 +218,8 @@ textarea.form-control{resize:vertical;min-height:60px}
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M15 9H5V5h10m0 10a2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2 2 2 0 0 1 2 2m2-12H5C3.89 3 3 3.9 3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4z"/></symbol>
 </svg>
 
-<!-- LOGIN SCREEN -->
-<div id="view-login">
-  <div class="login-card">
-    <div class="login-logo">
-      <svg viewBox="0 0 24 24"><use href="#i-broom"/></svg>
-    </div>
-    <h1>Cleaning Manager</h1>
-    <p>Masukkan password untuk mengakses</p>
-    <input type="password" id="login-password" class="form-control" placeholder="••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-    <div id="login-error" class="login-error"></div>
-    <button id="btn-login" class="btn btn-primary" onclick="doLogin()" style="margin:0">Masuk</button>
-    <div class="login-footer">Hubungi admin jika lupa password</div>
-  </div>
-</div>
-
 <!-- APP MAIN -->
-<div id="app-main" style="display:none">
+<div id="app-main">
 
 <header>
   <div class="header-inner">
@@ -256,7 +229,6 @@ textarea.form-control{resize:vertical;min-height:60px}
       <small>Kelola proyek cleaning service</small>
     </div>
     <div class="header-pill" id="headerPill">0 Proyek</div>
-    <button class="btn-logout" onclick="doLogout()">Keluar</button>
   </div>
 </header>
 

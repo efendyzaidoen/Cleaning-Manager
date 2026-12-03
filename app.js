@@ -1,35 +1,32 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
-  getFirestore,
-  collection,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  query,
-  orderBy,
-  getDocs,
-  writeBatch,
+  getDatabase,
+  ref,
+  push,
+  set,
+  update,
+  remove,
+  onValue,
   serverTimestamp
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // ==========================================
-// 1. KONFIGURASI FIREBASE
+// 1. KONFIGURASI FIREBASE REALTIME DATABASE
 // ==========================================
 const firebaseConfig = {
   apiKey: 'ISI_API_KEY_FIREBASE_ANDA',
   authDomain: 'ISI_AUTH_DOMAIN_FIREBASE_ANDA',
+  databaseURL: 'https://ISI_NAMA_PROYEK_ANDA-default-rtdb.firebaseio.com',
   projectId: 'ISI_PROJECT_ID_FIREBASE_ANDA',
   storageBucket: 'ISI_STORAGE_BUCKET_FIREBASE_ANDA',
   messagingSenderId: 'ISI_MESSAGING_SENDER_ID_FIREBASE_ANDA',
   appId: 'ISI_APP_ID_FIREBASE_ANDA'
 };
 
-const COLLECTION_NAME = 'projects';
+const DB_PATH = 'projects';
 
 const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const db = getDatabase(app);
 
 // ==========================================
 // 2. STATE APLIKASI
@@ -164,7 +161,7 @@ function getTypeBadgeClass(type = '') {
 // ==========================================
 // 4. KOMPRESI GAMBAR KE BASE64
 // ==========================================
-function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+function compressImageFile(file, maxWidth = 850, quality = 0.68) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) {
       reject(new Error('File harus berupa gambar'));
@@ -229,29 +226,37 @@ window.setFilter = function setFilter(filterKey, el) {
 };
 
 // ==========================================
-// 6. REAL-TIME FIRESTORE LISTENER & RENDER
+// 6. REAL-TIME DATABASE LISTENER & RENDER
 // ==========================================
 function initRealtimeProjects() {
-  const q = query(collection(db, COLLECTION_NAME), orderBy('date', 'asc'));
+  const projectsRef = ref(db, DB_PATH);
 
-  onSnapshot(
-    q,
+  onValue(
+    projectsRef,
     (snapshot) => {
-      projects = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...d.data()
-      }));
+      const raw = snapshot.val() || {};
+      projects = Object.entries(raw)
+        .map(([id, value]) => ({
+          id,
+          ...(value && typeof value === 'object' ? value : {})
+        }))
+        .sort((a, b) => {
+          const dA = `${a.date || ''} ${a.time || ''}`;
+          const dB = `${b.date || ''} ${b.time || ''}`;
+          return dA.localeCompare(dB);
+        });
+
       renderAll();
     },
     (error) => {
-      console.error('Error mengambil data proyek:', error);
-      showToast('Gagal memuat data dari Firebase', 'err');
+      console.error('Error Realtime Database:', error);
+      showToast('Gagal memuat data dari Realtime Database', 'err');
       const listEl = document.getElementById('project-list');
       if (listEl) {
         listEl.innerHTML = `
           <div class="alert alert-err">
             <svg aria-hidden="true"><use href="#i-x-circle"/></svg>
-            <div>Tidak dapat terhubung ke database. Periksa konfigurasi dan aturan akses Firebase.</div>
+            <div>Tidak dapat terhubung ke Realtime Database. Periksa <strong>databaseURL</strong> dan <strong>Rules</strong> di Firebase.</div>
           </div>
         `;
       }
@@ -473,7 +478,9 @@ function setupAddForm() {
 
     try {
       const isDone = Boolean(tempBeforeBase64 && tempAfterBase64);
-      await addDoc(collection(db, COLLECTION_NAME), {
+      const newRef = push(ref(db, DB_PATH));
+
+      await set(newRef, {
         name,
         type,
         date,
@@ -507,7 +514,7 @@ function setupAddForm() {
       window.switchTab('list');
     } catch (err) {
       console.error('Gagal menyimpan proyek:', err);
-      showToast('Gagal menyimpan proyek ke database', 'err');
+      showToast('Gagal menyimpan proyek ke Realtime Database', 'err');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -523,7 +530,7 @@ window.hapusProyek = async function hapusProyek(id) {
   if (!confirm(`Hapus proyek ${label}?`)) return;
 
   try {
-    await deleteDoc(doc(db, COLLECTION_NAME, id));
+    await remove(ref(db, `${DB_PATH}/${id}`));
     showToast('Proyek dihapus', 'ok');
   } catch (err) {
     console.error('Gagal menghapus proyek:', err);
@@ -639,7 +646,7 @@ window.simpanFoto = async function simpanFoto() {
   }
 
   try {
-    await updateDoc(doc(db, COLLECTION_NAME, activePhotoProjectId), {
+    await update(ref(db, `${DB_PATH}/${activePhotoProjectId}`), {
       beforePhoto: modalBeforeBase64,
       afterPhoto: modalAfterBase64,
       status: 'done',
@@ -818,12 +825,12 @@ window.simpanImport = async function simpanImport() {
   }
 
   try {
-    const batch = writeBatch(db);
-    const colRef = collection(db, COLLECTION_NAME);
+    const updates = {};
+    const baseRef = ref(db, DB_PATH);
 
     pendingImportRows.forEach((item) => {
-      const docRef = doc(colRef);
-      batch.set(docRef, {
+      const key = push(baseRef).key;
+      updates[`${DB_PATH}/${key}`] = {
         name: item.name,
         type: item.type,
         date: item.date,
@@ -834,10 +841,10 @@ window.simpanImport = async function simpanImport() {
         afterPhoto: '',
         status: 'pending',
         createdAt: serverTimestamp()
-      });
+      };
     });
 
-    await batch.commit();
+    await update(ref(db), updates);
     const count = pendingImportRows.length;
     window.batalImport();
     showToast(`${count} proyek berhasil diimport`, 'ok');
@@ -989,13 +996,14 @@ function setupRestoreListener() {
         return;
       }
 
-      const batch = writeBatch(db);
-      const colRef = collection(db, COLLECTION_NAME);
+      const updates = {};
+      const baseRef = ref(db, DB_PATH);
+      let validCount = 0;
 
       list.forEach((item) => {
         if (!item || !item.name) return;
-        const docRef = doc(colRef);
-        batch.set(docRef, {
+        const key = push(baseRef).key;
+        updates[`${DB_PATH}/${key}`] = {
           name: String(item.name).trim(),
           type: normalizeType(item.type || 'Daily Cleaning'),
           date: normalizeDate(item.date || getTodayStr()),
@@ -1006,11 +1014,17 @@ function setupRestoreListener() {
           afterPhoto: typeof item.afterPhoto === 'string' ? item.afterPhoto : '',
           status: item.status === 'done' ? 'done' : 'pending',
           createdAt: serverTimestamp()
-        });
+        };
+        validCount += 1;
       });
 
-      await batch.commit();
-      showToast(`${list.length} data berhasil di-restore`, 'ok');
+      if (!validCount) {
+        showToast('Tidak ada proyek valid dalam file JSON', 'err');
+        return;
+      }
+
+      await update(ref(db), updates);
+      showToast(`${validCount} data berhasil di-restore`, 'ok');
     } catch (err) {
       console.error('Gagal restore JSON:', err);
       showToast('File JSON rusak atau tidak valid', 'err');
@@ -1035,10 +1049,7 @@ window.hapusSemuaData = async function hapusSemuaData() {
   if (!secondConfirm) return;
 
   try {
-    const snap = await getDocs(collection(db, COLLECTION_NAME));
-    const batch = writeBatch(db);
-    snap.docs.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
+    await remove(ref(db, DB_PATH));
     showToast('Semua data telah dihapus', 'ok');
   } catch (err) {
     console.error('Gagal menghapus semua data:', err);

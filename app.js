@@ -962,7 +962,7 @@ async function buildPdfBlobFromElement(element, filename) {
     margin: 10,
     filename,
     image: { type: 'jpeg', quality: 0.9 },
-    html2canvas: { scale: 2, useCORS: true },
+    html2canvas:{ scale:2, useCORS:true, windowWidth:794, width:794, scrollX:0, scrollY:0 },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
   };
   return await html2pdf().set(opt).from(element).outputPdf('blob');
